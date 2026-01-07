@@ -21,14 +21,14 @@ func NewChatServer() *ChatServer {
 	return &ChatServer{
 		Clients:    make(map[*Client]bool),
 		Messages:   make([]string, 0),
-		Broadcast:  make(chan string, 10),  // Buffered channel
-		Register:   make(chan *Client, 10), // Buffered channel
-		Unregister: make(chan *Client, 10), // Buffered channel
+		Broadcast:  make(chan string, 10), 
+		Register:   make(chan *Client, 10), 
+		Unregister: make(chan *Client, 10), 
 	}
 }
 
-// Run is the main event loop for the chat server
-// It processes all channel operations in a single goroutine to avoid race conditions
+
+// processes all channel operations in a single goroutine to avoid race conditions
 func (s *ChatServer) Run() {
 	for {
 		select {
@@ -44,7 +44,7 @@ func (s *ChatServer) Run() {
 	}
 }
 
-// HandleRegister processes new client registrations
+// processes new client registrations
 func (s *ChatServer) HandleRegister(client *Client) {
 	s.Mutex.Lock()
 	defer s.Mutex.Unlock()
@@ -59,12 +59,12 @@ func (s *ChatServer) HandleRegister(client *Client) {
 	// Add client to the map
 	s.Clients[client] = true
 
-	// Send message history to new client
+	// display message history to new client
 	for _, msg := range s.Messages {
 		client.Send(msg)
 	}
 
-	// Notify other clients about the new arrival
+	// notify others
 	joinMsg := client.Name + " has joined our chat...\n"
 	s.NotifyOthers(joinMsg, client)
 }
@@ -85,7 +85,6 @@ func (s *ChatServer) HandleUnregister(client *Client) {
 	}
 }
 
-// HandleBroadcast distributes messages to all clients
 func (s *ChatServer) HandleBroadcast(message string) {
 	s.Mutex.Lock()
 	defer s.Mutex.Unlock()
@@ -99,7 +98,6 @@ func (s *ChatServer) HandleBroadcast(message string) {
 	}
 }
 
-// NotifyOthers sends a notification to all clients except the specified one
 func (s *ChatServer) NotifyOthers(message string, sender *Client) {
 	for client := range s.Clients {
 		if client != sender {
