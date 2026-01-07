@@ -1,20 +1,20 @@
 package utils
 
-const WelcomeMessage = "Welcome to TCP-Chat!\n" +
-	"         _nnnn_\n" +
-	"        dGGGGMMb\n" +
-	"       @p~qp~~qMb\n" +
-	"       M|@||@) M|\n" +
-	"       @,----.JM|\n" +
-	"      JS^\\__/  qKL\n" +
-	"     dZP        qKRb\n" +
-	"    dZP          qKKb\n" +
-	"   fZP            SMMb\n" +
-	"   HZM            MMMM\n" +
-	"   FqM            MMMM\n" +
-	" __| \".        |\\dS\"qML\n" +
-	" |    `.       | `' \\Zq\n" +
-	"_)      \\.___.,|     .'\n" +
-	"\\____   )MMMMMP|   .'\n" +
-	"     `-'       `--'\n" +
+const WelcomeMessage = "Welcome to TCP-Chat!\r\n" +
+	"         _nnnn_\r\n" +
+	"        dGGGGMMb\r\n" +
+	"       @p~qp~~qMb\r\n" +
+	"       M|@||@) M|\r\n" +
+	"       @,----.JM|\r\n" +
+	"      JS^\\__/  qKL\r\n" +
+	"     dZP        qKRb\r\n" +
+	"    dZP          qKKb\r\n" +
+	"   fZP            SMMb\r\n" +
+	"   HZM            MMMM\r\n" +
+	"   FqM            MMMM\r\n" +
+	" __| \".        |\\dS\"qML\r\n" +
+	" |    `.       | `' \\Zq\r\n" +
+	"_)      \\.___.,|     .'\r\n" +
+	"\\____   )MMMMMP|   .'\r\n" +
+	"     `-'       `--'\r\n" +
 	"[ENTER YOUR NAME]: "

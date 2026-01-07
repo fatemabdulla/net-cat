@@ -30,7 +30,7 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 	// Clean and validate name
 	name = strings.TrimSpace(name)
 	if name == "" {
-		writer.WriteString("Name cannot be empty. Disconnecting.\n")
+		writer.WriteString("Name cannot be empty. Disconnecting.\r\n")
 		writer.Flush()
 		conn.Close()
 		return
@@ -55,7 +55,8 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 			return
 		}
 
-		// Clean the message
+		// Clean the message (remove \r\n or \n)
+		message = strings.TrimRight(message, "\r\n")
 		message = strings.TrimSpace(message)
 
 		// Skip empty messages (don't broadcast them)
@@ -70,7 +71,7 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 		// Log on server side
 		fmt.Print(formattedMsg)
 
-		// Broadcast to all clients
+		// Broadcast to all clients (this already includes the sender)
 		server.Broadcast <- formattedMsg
 
 		// Show prompt again for this client
@@ -81,7 +82,7 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 // formatMessage creates a properly formatted chat message
 func formatMessage(username, message string) string {
 	timestamp := time.Now().Format("2006-01-02 15:04:05")
-	return fmt.Sprintf("[%s][%s]:%s\n", timestamp, username, message)
+	return fmt.Sprintf("[%s][%s]:%s\r\n", timestamp, username, message)
 }
 
 // getPrompt generates the input prompt for a user

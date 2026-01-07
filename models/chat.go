@@ -6,29 +6,28 @@ import (
 	"time"
 )
 
-
+// ChatServer manages all chat operations and client connections
 type ChatServer struct {
-	Clients    map[*Client]bool // to store active clients
-	Messages   []string         // store msg history
-	Broadcast  chan string    
-	Register   chan *Client   
-	Unregister chan *Client     
-	Mutex      sync.Mutex       // Mutex for protecting shared state (exported)
+	Clients    map[*Client]bool // Map of active clients
+	Messages   []string         // Message history for new clients
+	Broadcast  chan string      // Channel for broadcasting messages
+	Register   chan *Client     // Channel for registering new clients
+	Unregister chan *Client     // Channel for unregistering clients
+	Mutex      sync.Mutex       // Mutex for protecting shared state
 }
 
-// function to create a new chatServer object
+// NewChatServer creates and initializes a new chat server
 func NewChatServer() *ChatServer {
 	return &ChatServer{
 		Clients:    make(map[*Client]bool),
 		Messages:   make([]string, 0),
-		Broadcast:  make(chan string, 10), 
-		Register:   make(chan *Client, 10), 
-		Unregister: make(chan *Client, 10), 
+		Broadcast:  make(chan string, 10),
+		Register:   make(chan *Client, 10),
+		Unregister: make(chan *Client, 10),
 	}
 }
 
-
-// processes all channel operations in a single goroutine to avoid race conditions
+// Run is the main event loop for the chat server
 func (s *ChatServer) Run() {
 	for {
 		select {
@@ -44,28 +43,30 @@ func (s *ChatServer) Run() {
 	}
 }
 
-// processes new client registrations
+// HandleRegister processes new client registrations
 func (s *ChatServer) HandleRegister(client *Client) {
 	s.Mutex.Lock()
 	defer s.Mutex.Unlock()
 
 	// Check if server is full (max 10 clients)
 	if len(s.Clients) >= 10 {
-		client.Send("Server is full. Maximum 10 connections allowed.\n")
+		client.Send("Server is full. Maximum 10 connections allowed.\r\n")
 		client.Close()
+		fmt.Printf("Connection rejected (server full): %s\n", client.Name)
 		return
 	}
 
 	// Add client to the map
 	s.Clients[client] = true
+	fmt.Printf("%s has joined the chat\n", client.Name)
 
-	// display message history to new client
+	// Send message history to new client
 	for _, msg := range s.Messages {
 		client.Send(msg)
 	}
 
-	// notify others
-	joinMsg := client.Name + " has joined our chat...\n"
+	// Notify other clients about the new arrival
+	joinMsg := client.Name + " has joined our chat...\r\n"
 	s.NotifyOthers(joinMsg, client)
 }
 
@@ -74,35 +75,39 @@ func (s *ChatServer) HandleUnregister(client *Client) {
 	s.Mutex.Lock()
 	defer s.Mutex.Unlock()
 
-	// check if client alr there
+	// Check if client exists
 	if _, exists := s.Clients[client]; exists {
 		delete(s.Clients, client)
 		client.Close()
+		fmt.Printf("%s has left the chat\n", client.Name)
 
-		// leaving msg
-		leaveMsg := client.Name + " has left our chat...\n"
+		// Notify other clients about the departure
+		leaveMsg := client.Name + " has left our chat...\r\n"
 		s.NotifyOthers(leaveMsg, client)
 	}
 }
 
+// HandleBroadcast distributes messages to all clients
 func (s *ChatServer) HandleBroadcast(message string) {
 	s.Mutex.Lock()
 	defer s.Mutex.Unlock()
 
-	// add msg to history
+	// Add message to history
 	s.Messages = append(s.Messages, message)
 
-	// send msg
+	// Send to all connected clients
 	for client := range s.Clients {
 		client.Send(message)
 	}
 }
 
+// NotifyOthers sends a notification to all clients except the specified one
 func (s *ChatServer) NotifyOthers(message string, sender *Client) {
 	for client := range s.Clients {
 		if client != sender {
-			client.Send(message)
-			// Re-display prompt for the client
+			// Clear current line and send notification
+			client.Send("\r\n" + message)
+			// Show prompt again
 			timestamp := time.Now().Format("2006-01-02 15:04:05")
 			prompt := fmt.Sprintf("[%s][%s]:", timestamp, client.Name)
 			client.Send(prompt)
