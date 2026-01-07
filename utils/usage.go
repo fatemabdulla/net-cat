@@ -1,10 +1,13 @@
 package utils
 
-import "os"
+import (
+	"fmt"
+	"os"
+)
 
 const DefaultPort = "8989"
 
-func ParsePort() string {
+func GetPort() string {
 	args := os.Args[1:]
 
 	if len(args) == 0 {
@@ -15,7 +18,7 @@ func ParsePort() string {
 		return args[0]
 	}
 
-	println("[USAGE]: ./TCPChat $port")
+	fmt.Println("[USAGE]: ./TCPChat $port")
 	os.Exit(1)
 	return ""
 }

@@ -1,5 +1,18 @@
 package main
 
+import (
+	"fmt"
+	"log"
+	"net-cat/server"
+	"net-cat/utils"
+)
+
 func main() {
-	//server.Start()
+	// get the port #
+	port := utils.GetPort()
+	fmt.Println("Listening on the port :" + port) // confirm port #
+
+	if err := server.Start(port); err != nil {
+		log.Fatal("Server error:", err)
+	}
 }
