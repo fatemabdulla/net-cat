@@ -26,7 +26,8 @@ type ChatServer struct {
 }
 
 // HandleBroadcast distributes messages to all clients except the sender
-func (s *ChatServer) HandleBroadcast(bm BroadcastMessage) { // Changed parameter
+// HandleBroadcast distributes messages to all clients except the sender
+func (s *ChatServer) HandleBroadcast(bm BroadcastMessage) {
 	s.Mutex.Lock()
 	defer s.Mutex.Unlock()
 
@@ -36,7 +37,9 @@ func (s *ChatServer) HandleBroadcast(bm BroadcastMessage) { // Changed parameter
 	// Send to all connected clients EXCEPT the sender
 	for client := range s.Clients {
 		if client != bm.Sender {
-			client.Send(bm.Message)
+			// Clear current line and move to new line before showing message
+			client.Send("\r\n" + bm.Message)
+			
 			// Show prompt again after message
 			timestamp := time.Now().Format("2006-01-02 15:04:05")
 			prompt := utils.ColorGray + "[" + timestamp + "]" + utils.ColorReset +
@@ -129,7 +132,6 @@ func (s *ChatServer) HandleUnregister(client *Client) {
 	}
 }
 
-// HandleBroadcast distributes messages to all clients EXCEPT the sender
 // func (s *ChatServer) HandleBroadcast(message string) {
 // 	s.Mutex.Lock()
 // 	defer s.Mutex.Unlock()
@@ -152,7 +154,9 @@ func (s *ChatServer) HandleUnregister(client *Client) {
 func (s *ChatServer) NotifyOthers(message string, sender *Client) {
 	for client := range s.Clients {
 		if client != sender {
-			client.Send(message)
+			// Clear current line and move to new line before notification
+			client.Send("\r\n" + message)
+			
 			// Show prompt again
 			timestamp := time.Now().Format("2006-01-02 15:04:05")
 			prompt := utils.ColorGray + "[" + timestamp + "]" + utils.ColorReset +
