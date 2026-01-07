@@ -4,28 +4,30 @@ import (
 	"bufio"
 	"fmt"
 	"net"
-	"net-cat/models"
-	"net-cat/utils"
 	"strings"
 	"time"
+
+	"net-cat/models"
+	"net-cat/utils"
 )
 
-
+// HandleClient manages an individual client connection
 func HandleClient(conn net.Conn, server *models.ChatServer) {
 	reader := bufio.NewReader(conn)
 	writer := bufio.NewWriter(conn)
 
-
+	// Send welcome message with ASCII art
 	writer.WriteString(utils.WelcomeMessage)
 	writer.Flush()
 
-	
+	// Read client name
 	name, err := reader.ReadString('\n')
 	if err != nil {
 		conn.Close()
 		return
 	}
 
+	// Clean and validate name
 	name = strings.TrimSpace(name)
 	if name == "" {
 		writer.WriteString("Name cannot be empty. Disconnecting.\n")
@@ -34,42 +36,55 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 		return
 	}
 
-
+	// Create client object
 	client := models.NewClient(conn, name)
 
-
+	// Register client with the server
 	server.Register <- client
 
-	client.Send(getPrompt(name))
+	// Display initial prompt
+	prompt := getPrompt(name)
+	client.Send(prompt)
 
+	// Read messages from client in a loop
 	for {
 		message, err := client.Reader.ReadString('\n')
 		if err != nil {
+			// Client disconnected
 			server.Unregister <- client
 			return
 		}
 
+		// Clean the message
 		message = strings.TrimSpace(message)
 
-		if message == "" { // skipp empty msgs
+		// Skip empty messages (don't broadcast them)
+		if message == "" {
 			client.Send(getPrompt(name))
 			continue
 		}
+
+		// Format message with timestamp and username
 		formattedMsg := formatMessage(name, message)
 
+		// Log on server side
+		fmt.Print(formattedMsg)
+
+		// Broadcast to all clients
 		server.Broadcast <- formattedMsg
 
+		// Show prompt again for this client
 		client.Send(getPrompt(name))
 	}
 }
 
-// [YYYY-MM-DD HH:MM:SS][username]:message
+// formatMessage creates a properly formatted chat message
 func formatMessage(username, message string) string {
 	timestamp := time.Now().Format("2006-01-02 15:04:05")
 	return fmt.Sprintf("[%s][%s]:%s\n", timestamp, username, message)
 }
 
-// [YYYY-MM-DD HH:MM:SS][username]:
+// getPrompt generates the input prompt for a user
 func getPrompt(username string) string {
 	timestamp := time.Now().Format("2006-01-02 15:04:05")
 	return fmt.Sprintf("[%s][%s]:", timestamp, username)
