@@ -1,7 +1,5 @@
 package main
 
-import "net-cat/server"
-
 func main() {
-	server.Start()
+	//server.Start()
 }
