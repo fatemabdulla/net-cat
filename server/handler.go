@@ -28,6 +28,7 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 	}
 
 	// Clean and validate name
+	name = strings.TrimRight(name, "\r\n")
 	name = strings.TrimSpace(name)
 	if name == "" {
 		writer.WriteString("Name cannot be empty. Disconnecting.\r\n")
@@ -39,12 +40,8 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 	// Create client object
 	client := models.NewClient(conn, name)
 
-	// Register client with the server
+	// Register client with the server (this will send history and show prompt)
 	server.Register <- client
-
-	// Display initial prompt
-	prompt := getPrompt(name)
-	client.Send(prompt)
 
 	// Read messages from client in a loop
 	for {
@@ -61,32 +58,37 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 
 		// Skip empty messages (don't broadcast them)
 		if message == "" {
-			client.Send(getPrompt(name))
 			continue
 		}
 
 		// Format message with timestamp and username
-		formattedMsg := formatMessage(name, message)
+		formattedMsg := FormatMessage(name, message)
 
-		// Log on server side
-		fmt.Print(formattedMsg)
+		// Log on server side (without colors for server console)
+		fmt.Printf("[%s] %s: %s\n", time.Now().Format("15:04:05"), name, message)
 
-		// Broadcast to all clients (this already includes the sender)
-		server.Broadcast <- formattedMsg
-
-		// Show prompt again for this client
-		client.Send(getPrompt(name))
+		// Broadcast to all clients
+		// In HandleClient, change the broadcast line to:
+		server.Broadcast <- models.BroadcastMessage{
+			Message: formattedMsg,
+			Sender:  client,
+		}
 	}
 }
 
-// formatMessage creates a properly formatted chat message
-func formatMessage(username, message string) string {
+// FormatMessage creates a properly formatted chat message with colors
+func FormatMessage(username, message string) string {
 	timestamp := time.Now().Format("2006-01-02 15:04:05")
-	return fmt.Sprintf("[%s][%s]:%s\r\n", timestamp, username, message)
+	// Gray timestamp, Cyan username, White message
+	return utils.ColorGray + "[" + timestamp + "]" + utils.ColorReset +
+		utils.ColorCyan + "[" + username + "]" + utils.ColorReset +
+		": " + message + "\r\n"
 }
 
-// getPrompt generates the input prompt for a user
-func getPrompt(username string) string {
+// GetPrompt generates the input prompt for a user with colors
+func GetPrompt(username string) string {
 	timestamp := time.Now().Format("2006-01-02 15:04:05")
-	return fmt.Sprintf("[%s][%s]:", timestamp, username)
+	// Gray timestamp, Green username
+	return utils.ColorGray + "[" + timestamp + "]" + utils.ColorReset +
+		utils.ColorGreen + "[" + username + "]" + utils.ColorReset + ": "
 }
