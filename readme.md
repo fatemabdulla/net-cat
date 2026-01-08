@@ -1,7 +1,7 @@
-##net-cat
+## net-cat
 Net-Cat is a recreation of NetCat-style TCP chat built with Go. 
 
-##Features
+## Features
 - A TCP server supporting multiple client connections
 - A username prompt on connection
 - Message timestamps
@@ -10,13 +10,13 @@ Net-Cat is a recreation of NetCat-style TCP chat built with Go.
 - ANSI color formatting
 - Join and leave notifications
 
-##Requirements
+## Requirements
 - Go 1.20 or newer
 - Terminal access
 - For windows clients: Telnet
 - For linux/macOS clients: nc or telnet
 
-##Running the server & connecting
+## Running the server & connecting
 ```bash
 ./TCPChat.exe
 ```
