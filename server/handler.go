@@ -71,10 +71,3 @@ func FormatMessage(username, message string) string {
 		utils.ColorCyan + "[" + username + "]" + utils.ColorReset +
 		": " + message + "\r\n"
 }
-
-func GetPrompt(username string) string {
-	timestamp := time.Now().Format("2006-01-02 15:04:05")
-	
-	return  "[" + timestamp + "]" + utils.ColorReset +
-		utils.ColorGreen + "[" + username + "]" + utils.ColorReset + ": "
-}

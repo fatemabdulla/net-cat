@@ -12,7 +12,3 @@ const (
 	ColorBold    = "\033[1m"
 	ColorGray    = "\033[90m"
 )
-
-func Colorize(text, color string) string {
-	return color + text + ColorReset
-}
