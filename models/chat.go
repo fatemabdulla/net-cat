@@ -29,12 +29,17 @@ func (s *ChatServer) HandleBroadcast(bm BroadcastMessage) {
 	// add msg to history
 	s.Messages = append(s.Messages, bm.Message)
 
-	// send bm to all users 
+	// CRITICAL FIX: Only clear line and send message to recipients
+	// DO NOT send new prompts here - users type at their own pace
 	for client := range s.Clients {
 		if client != bm.Sender { // dont send the bm to the sender himself!
-			client.Send("\r\n" + bm.Message)
+			// Clear the current line (where they might be typing)
+			client.Send("\r\033[K")
+			// Send the broadcast message
+			client.Send(bm.Message)
+			// Redisplay their prompt so they can continue typing
 			timestamp := time.Now().Format("2006-01-02 15:04:05")
-			prompt :=  "[" + timestamp + "]" + utils.ColorReset +
+			prompt := "[" + timestamp + "]" + utils.ColorReset +
 				utils.ColorGreen + "[" + client.Name + "]" + utils.ColorReset + ": "
 			client.Send(prompt)
 		}

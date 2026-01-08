@@ -41,7 +41,6 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 	for {
 		message, err := client.Reader.ReadString('\n')
 		if err != nil {
-		
 			server.Unregister <- client
 			return
 		}
@@ -49,7 +48,12 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 		// handle msg
 		message = strings.TrimRight(message, "\r\n")
 		message = strings.TrimSpace(message)
-		if message == "" {
+		if message == "" { // if msg is empty
+			client.Send("\r\033[K") // Clear line
+			timestamp := time.Now().Format("2006-01-02 15:04:05")
+			prompt := "[" + timestamp + "]" + utils.ColorReset +
+				utils.ColorGreen + "[" + name + "]" + utils.ColorReset + ": "
+			client.Send(prompt)
 			continue
 		}
 
@@ -60,9 +64,14 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 			Message: formattedMsg,
 			Sender:  client,
 		}
+		
+		// for the prompt -- to make it more realistic
+		timestamp := time.Now().Format("2006-01-02 15:04:05")
+		prompt := "[" + timestamp + "]" + utils.ColorReset +
+			utils.ColorGreen + "[" + name + "]" + utils.ColorReset + ": "
+		client.Send(prompt)
 	}
 }
-
 
 func FormatMessage(username, message string) string {
 	timestamp := time.Now().Format("2006-01-02 15:04:05")
