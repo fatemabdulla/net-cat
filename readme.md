@@ -36,3 +36,7 @@ To connect for linux/macOS clients:
 ```bash
 nc localhost 8989
 ```
+
+## Project demo
+Connection to the chat and messages sent
+![demo](demo/TCPChat.png)
