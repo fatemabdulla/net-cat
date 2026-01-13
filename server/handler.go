@@ -12,6 +12,16 @@ import (
 )
 
 func HandleClient(conn net.Conn, server *models.ChatServer) {
+server.Mutex.Lock()
+if len(server.Clients)+server.PendingCount >= 10 {
+	server.Mutex.Unlock()
+	conn.Write([]byte("Server is full. Maximum 10 connections allowed.\r\n"))
+	conn.Close()
+	return
+}
+server.PendingCount++
+server.Mutex.Unlock()
+
 	reader := bufio.NewReader(conn)
 	writer := bufio.NewWriter(conn)
 
@@ -21,6 +31,9 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 	// get chatter name
 	name, err := reader.ReadString('\n')
 	if err != nil {
+				server.Mutex.Lock()
+		server.PendingCount--
+		server.Mutex.Unlock()
 		conn.Close()
 		return
 	}
@@ -31,10 +44,18 @@ func HandleClient(conn net.Conn, server *models.ChatServer) {
 	if name == "" {
 		writer.WriteString("Name cannot be empty. Disconnecting.\r\n")
 		writer.Flush()
+		server.Mutex.Lock()
+		server.PendingCount--
+		server.Mutex.Unlock()
 		conn.Close()
 		return
 	}
 	client := models.NewClient(conn, name)
+
+	//decrement pendingcount
+	server.Mutex.Lock()
+	server.PendingCount--
+	server.Mutex.Unlock()
 
 	// this will send history and show prompt to the new chatter
 	server.Register <- client

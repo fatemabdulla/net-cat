@@ -7,9 +7,7 @@ import (
 	"net-cat/models"
 )
 
-
 func Start(port string) error {
-	
 	listener, err := net.Listen("tcp", ":"+port)
 	if err != nil {
 		return err
@@ -17,10 +15,8 @@ func Start(port string) error {
 	defer listener.Close()
 
 	chatServer := models.NewChatServer()
-
 	go chatServer.Run()
 
-	//accept chatters/ ppl
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
@@ -28,6 +24,20 @@ func Start(port string) error {
 			continue
 		}
 
-		go HandleClient(conn, chatServer)// Handle each client in a separate goroutine
+		//max connections
+
+		go func(conn net.Conn) {
+			chatServer.Mutex.Lock()
+			if len(chatServer.Clients)+chatServer.PendingCount >= 10 {
+				chatServer.Mutex.Unlock()
+				conn.Write([]byte("Server is full. Maximum 10 connections allowed.\r\n"))
+				conn.Close()
+				return
+			}
+			chatServer.PendingCount++
+			chatServer.Mutex.Unlock()
+
+			HandleClient(conn, chatServer)
+		}(conn)
 	}
 }

@@ -13,13 +13,15 @@ type BroadcastMessage struct {
 }
 
 type ChatServer struct {
-	Clients    map[*Client]bool
-	Messages   []string
-	Broadcast  chan BroadcastMessage 
-	Register   chan *Client
-	Unregister chan *Client
-	Mutex      sync.Mutex
+	Clients      map[*Client]bool
+	PendingCount int
+	Messages     []string
+	Broadcast    chan BroadcastMessage
+	Register     chan *Client
+	Unregister   chan *Client
+	Mutex        sync.Mutex
 }
+
 
 
 func (s *ChatServer) HandleBroadcast(bm BroadcastMessage) {
